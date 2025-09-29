@@ -1,0 +1,103 @@
+.login-main {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gradient-purple);
+}
+.login-container {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    padding: 2.5rem 2rem 2rem 2rem;
+    max-width: 400px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.login-logo img {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 16px rgba(63, 42, 93, 0.2);
+}
+#login-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-purple);
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+.login-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.form-group label {
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.form-group input {
+    padding: 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    background: var(--bg-secondary);
+    font-size: 1rem;
+    color: var(--text-primary);
+    transition: border-color var(--transition-fast);
+}
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-purple);
+}
+.login-btn {
+    width: 100%;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+}
+.form-switch {
+    margin-top: 0.8rem;
+    text-align: center;
+    font-size: 0.92rem;
+}
+.link-btn {
+    background: none;
+    border: none;
+    color: var(--primary-purple);
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 0.3rem;
+    transition: color var(--transition-fast);
+    text-decoration: underline;
+    font-size: 0.95rem;
+}
+.link-btn:hover {
+    color: var(--purple-dark);
+}
+.login-message {
+    margin-top: 1.2rem;
+    color: var(--error);
+    font-size: 0.9rem;
+    text-align: center;
+    min-height: 24px;
+}
+@media (max-width: 480px) {
+    .login-container {
+        padding: 1.5rem 0.75rem;
+    }
+    #login-title {
+        font-size: 1.15rem;
+    }
+}

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qualcore - Hardware & Componentes</title>
+    <link rel="icon" type="image/png" href="https://customer-assets.emergentagent.com/job_qualcore-pc/artifacts/jni2qg8g_QualcoreLogo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+            <div class="logo">
+                <img src="https://customer-assets.emergentagent.com/job_qualcore-pc/artifacts/jni2qg8g_QualcoreLogo.png" alt="Qualcore" class="logo-img">
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Buscar produtos..." id="searchInput">
+                <button class="search-btn" id="searchBtn"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn build-btn" id="buildModeBtn">
+                    <i class="fas fa-tools"></i>
+                    <span class="btn-text">Monte seu PC</span>
+                    <span class="build-counter" id="buildCounter">0</span>
+                </button>
+                <button class="header-btn cart-btn" id="cartBtn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-counter" id="cartCounter">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Menu Lateral -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>Menu</h3>
+            <button class="sidebar-close" id="sidebarClose"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar-content">
+            <div class="user-profile" id="userProfile" style="display:none; margin-bottom:1.2rem;">
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                    <i class="fas fa-user-circle" style="font-size:1.8rem; color:var(--primary-purple);"></i>
+                    <div>
+                        <div id="profileName" style="font-weight:600; color:var(--text-primary);"></div>
+                        <div id="profileEmail" style="font-size:0.9rem; color:var(--text-secondary);"></div>
+                    </div>
+                    <button id="logoutBtn" style="margin-left:auto; background:none; border:none; color:var(--error); font-size:1.1rem; cursor:pointer;" title="Sair"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-category="all"><i class="fas fa-th-large"></i>Todos os Produtos</a>
+                <a href="#" class="nav-item" data-category="motherboard">
+                    <svg width="22" height="16" viewBox="0 0 22 16" style="vertical-align:middle;margin-right:0.5em">
+                        <rect x="1" y="2" width="20" height="12" rx="2" fill="#bbb" stroke="#888" stroke-width="2"/>
+                        <circle cx="5" cy="8" r="1.2" fill="#888"/>
+                        <circle cx="17" cy="8" r="1.2" fill="#888"/>
+                    </svg>
+                    Placas-mãe
+                </a>
+                <a href="#" class="nav-item" data-category="cpu"><i class="fas fa-microchip"></i>Processadores</a>
+                <a href="#" class="nav-item" data-category="ram"><i class="fas fa-memory"></i>Memórias RAM</a>
+                <a href="#" class="nav-item" data-category="gpu"><i class="fas fa-tv"></i>Placas de Vídeo</a>
+                <a href="#" class="nav-item" data-category="storage"><i class="fas fa-hdd"></i>Armazenamento</a>
+                <a href="#" class="nav-item" data-category="psu"><i class="fas fa-plug"></i>Fontes</a>
+                <a href="#" class="nav-item" data-category="case"><i class="fas fa-cube"></i>Gabinetes</a>
+                <a href="#" class="nav-item" data-category="monitor"><i class="fas fa-desktop"></i>Monitores</a>
+                <a href="#" class="nav-item" data-category="cooler"><i class="fas fa-fan"></i>Coolers</a>
+                <a href="#" class="nav-item" id="couponsMenu"><i class="fas fa-ticket-alt"></i>Cupons de Desconto</a>
+                <a href="#" class="nav-item" id="historyMenu"><i class="fas fa-history"></i>Histórico de Compras</a>
+            </nav>
+            <div class="sidebar-divider"></div>
+            <div class="theme-toggle">
+                <span class="theme-label">Tema</span>
+                <button class="theme-btn" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                    <span class="theme-text">Dark Mode</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <main class="main-content">
+        <!-- Banner Build -->
+        <div class="build-mode-banner" id="buildModeBanner" style="display: none;">
+            <div class="banner-content">
+                <i class="fas fa-tools"></i>
+                <div class="banner-text">
+                    <h3>Modo Monte seu PC Ativo</h3>
+                    <p>Selecione componentes compatíveis. Produtos incompatíveis aparecerão desabilitados.</p>
+                </div>
+                <button class="banner-close" id="buildModeClose"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <!-- Filtros e Ordenação -->
+        <div class="filters-section">
+            <div class="category-tabs" id="categoryTabs">
+                <button class="tab-btn active" data-category="all">Todos</button>
+                <button class="tab-btn" data-category="motherboard">Placas-mãe</button>
+                <button class="tab-btn" data-category="cpu">CPUs</button>
+                <button class="tab-btn" data-category="ram">RAM</button>
+                <button class="tab-btn" data-category="gpu">GPUs</button>
+                <button class="tab-btn" data-category="storage">Armazenamento</button>
+                <button class="tab-btn" data-category="psu">Fontes</button>
+                <button class="tab-btn" data-category="case">Gabinetes</button>
+                <button class="tab-btn" data-category="monitor">Monitores</button>
+                <button class="tab-btn" data-category="cooler">Coolers</button>
+                <button id="confirmCategoryBtn" class="btn btn-primary" style="margin-left:1rem;display:none">Confirmar</button>
+            </div>
+            <div class="sort-section">
+                <select class="sort-select" id="sortSelect">
+                    <option value="name">Nome A-Z</option>
+                    <option value="price-low">Menor Preço</option>
+                    <option value="price-high">Maior Preço</option>
+                    <option value="brand">Marca</option>
+                </select>
+            </div>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>Carregando produtos...</p>
+        </div>
+    </main>
+
+    <!-- Modal do Carrinho -->
+    <div class="modal" id="cartModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2><i class="fas fa-shopping-cart"></i> Carrinho de Compras</h2>
+                <button class="modal-close" id="cartModalClose"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-content" id="cartModalContent"></div>
+            <div class="modal-footer">
+                <div class="cart-total" id="cartTotal">Total: R$ 0,00</div>
+                <div id="cartDiscount" style="font-size:1rem; color:var(--success); margin-right:1rem;display:none"></div>
+                <button class="btn btn-primary" id="checkoutBtn"><i class="fas fa-credit-card"></i>Finalizar Compra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Cupons -->
+    <div class="modal" id="couponsModal">
+        <div class="modal-container" style="max-width:400px">
+            <div class="modal-header">
+                <h2><i class="fas fa-ticket-alt"></i> Cupons de Desconto</h2>
+                <button class="modal-close" id="couponsModalClose"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-content" id="couponsModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Histórico -->
+    <div class="modal" id="historyModal">
+        <div class="modal-container" style="max-width:500px">
+            <div class="modal-header">
+                <h2><i class="fas fa-history"></i> Histórico de Compras</h2>
+                <button class="modal-close" id="historyModalClose"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-content" id="historyModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes do Produto -->
+    <div class="modal" id="productModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 id="productModalTitle">Detalhes do Produto</h2>
+                <button class="modal-close" id="productModalClose"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-content" id="productModalContent"></div>
+        </div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+        <!-- Popup de confirmação do setup -->
+        <div class="modal" id="setupConfirmModal" style="display:none;z-index:99999">
+            <div class="modal-container" style="max-width:500px">
+                <div class="modal-header">
+                    <h2><i class="fas fa-desktop"></i> Confirmação do Setup</h2>
+                    <button class="modal-close" id="setupConfirmClose"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-content" id="setupConfirmContent"></div>
+                <div class="modal-footer" style="display:flex;justify-content:space-between;gap:1rem">
+                    <button class="btn btn-danger" id="setupCancelBtn">Cancelar</button>
+                    <button class="btn btn-secondary" id="setupEditBtn">Mudar peças</button>
+                    <button class="btn btn-primary" id="setupSendBtn">Enviar setup para o carrinho</button>
+                </div>
+            </div>
+        </div>
+    <script src="script.js"></script>
+    <script>
+        firebase.auth().onAuthStateChanged(function(user) {
+            if (!user) {
+                window.location.href = 'login.html';
+            } else {
+                document.getElementById('userProfile').style.display = 'block';
+                let localUser = {};
+                try { localUser = JSON.parse(localStorage.getItem('qualcore-user') || "{}"); } catch {}
+                document.getElementById('profileName').textContent = user.displayName || localUser.name || "";
+                document.getElementById('profileEmail').textContent = user.email || localUser.email || "";
+            }
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.onclick = function () {
+                    firebase.auth().signOut().then(function () {
+                        localStorage.removeItem('qualcore-user');
+                        window.location.href = 'login.html';
+                    });
+                };
+            }
+        });
+    </script>
+</body>
+</html>
